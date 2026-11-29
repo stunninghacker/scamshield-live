@@ -374,18 +374,79 @@ b, strong { font-weight: 600; }
   40% { opacity: 1; }
 }
 
+/* a gentle settle: used for page entrance and for pieces that pop in */
+@keyframes settle {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* a small scale pop for cards and verdicts that appear after an action */
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* the red marker drawing itself under the words */
+@keyframes mark-draw {
+  from { background-size: 0 6px; }
+  to { background-size: 100% 6px; }
+}
+
 .rise { animation: rise var(--enter) var(--ease) both; }
 .shake { animation: shake 360ms var(--ease); }
+
+/* ---- page entrance: the main content eases in on every page.
+   "backwards" (not "both") so no transform lingers on .page, which
+   would otherwise trap any position:fixed overlay inside it. ---- */
+.page { animation: settle 500ms var(--ease) backwards; }
+
+/* ---- scroll reveal: ui.js tags below-the-fold blocks with this,
+   then adds .revealed when they scroll into view ---- */
+.will-reveal { opacity: 0; transform: translateY(18px); }
+.will-reveal.revealed {
+  opacity: 1;
+  transform: none;
+  transition: opacity 550ms var(--ease), transform 550ms var(--ease);
+}
+
+/* ---- pieces that appear after an action get a pop ---- */
+.verdict,
+.ai-card,
+.id-card,
+.gap,
+.verdict-note,
+.ending { animation: pop-in 420ms var(--ease) both; }
+
+/* ---- the marker underline draws in wherever it is shown fresh ---- */
+#evidence mark.marker,
+.evidence mark.marker,
+.sms-bubble mark.marker,
+.wa-bubble mark.marker { animation: mark-draw 500ms var(--ease) both; }
+
+/* ---- confidence buttons stagger in ---- */
+.scale button { animation: settle 420ms var(--ease) both; }
+.scale button:nth-child(1) { animation-delay: 40ms; }
+.scale button:nth-child(2) { animation-delay: 90ms; }
+.scale button:nth-child(3) { animation-delay: 140ms; }
+.scale button:nth-child(4) { animation-delay: 190ms; }
+.scale button:nth-child(5) { animation-delay: 240ms; }
+
+/* ---- home: the evidence notes fade in under the phone ---- */
+.evidence-notes li { animation: settle 500ms var(--ease) both; }
+.evidence-notes li:nth-child(1) { animation-delay: 220ms; }
+.evidence-notes li:nth-child(2) { animation-delay: 320ms; }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
+  .will-reveal { opacity: 1; transform: none; }
 }
 
 /* ---------- 8. Toast ---------- */
@@ -1549,6 +1610,24 @@ mark.marker[tabindex] { cursor: pointer; }
 .test-table tr.fail td:first-child { color: var(--marker); }
 
 /* =====================================================================
+   Hover and press polish (only on devices with a real pointer, so
+   phones are untouched)
+   ===================================================================== */
+@media (hover: hover) {
+  .btn-primary:hover { transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0) scale(0.98); }
+  .card, .note, .stat, .figure, .id-card, .verdict {
+    transition: border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+  }
+  .stat:hover, .figure:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+  .rules li { transition: background-color var(--fast) var(--ease); }
+  .rules li:hover { background: var(--card); }
+  .journey li { transition: color var(--fast) var(--ease); }
+  .journey li:hover { color: var(--text); }
+  mark.sig:hover { filter: brightness(1.25); }
+}
+
+/* =====================================================================
    Bigger screens
    ===================================================================== */
 @media (min-width: 760px) {
@@ -1567,6 +1646,12 @@ mark.marker[tabindex] { cursor: pointer; }
   .hero h1 { font-size: 60px; letter-spacing: -0.03em; }
   .hero .btn-row .btn { flex: 0 0 auto; }
   .stat-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* a touch wider on big laptops so the column is not lost in empty space */
+@media (min-width: 1100px) {
+  .page { max-width: 640px; }
+  .page-wide { max-width: 1120px; }
 }
 
 @media (max-width: 400px) {

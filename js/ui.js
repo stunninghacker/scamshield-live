@@ -128,6 +128,50 @@ function fillIconPlaceholders() {
   }
 }
 
+// Reveal blocks gently as they scroll into view. Only touches static
+// blocks that are BELOW the fold at load, so nothing flashes and the
+// top of the page is never hidden. A block reveals as soon as its top
+// crosses into (or past) the lower part of the screen, so jumping or
+// fast-scrolling can never leave something stuck hidden.
+function setupReveals() {
+  if (reducedMotion()) return;
+  const selector = '.journey li, .figure, .rules li, .perm-list, .steps-list li, .helpline';
+  const vh = () => window.innerHeight || 800;
+
+  const targets = [];
+  for (const el of document.querySelectorAll(selector)) {
+    if (el.getBoundingClientRect().top > vh() * 0.92) {
+      el.classList.add('will-reveal');
+      targets.push(el);
+    }
+  }
+  if (targets.length === 0) return;
+
+  let ticking = false;
+  function check() {
+    ticking = false;
+    const limit = vh() * 0.9;
+    for (let i = targets.length - 1; i >= 0; i--) {
+      if (targets[i].getBoundingClientRect().top < limit) {
+        targets[i].classList.add('revealed');
+        targets.splice(i, 1);
+      }
+    }
+    if (targets.length === 0) {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    }
+  }
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(check);
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+}
+
 // Call this at the top of every page script.
 export function initPage() {
   getState(); // creates the session / picks up ?demo
@@ -135,6 +179,7 @@ export function initPage() {
   renderTopBar(step);
   fillIconPlaceholders();
   keepDemoOnLinks();
+  setupReveals();
 }
 
 // Go to another page (keeps ?demo).
