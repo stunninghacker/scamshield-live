@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in — ScamShield Live</title>
+  <meta name="theme-color" content="#0c1018">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem('ssl_theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<!-- A phishing trap, built as a self-revealing DEMO. It looks like a
+     normal "sign in to save your score" page. Nothing typed here is
+     ever stored or sent anywhere (see the script): the moment you
+     submit, it reveals the trap. A real phishing page would have kept
+     your password. -->
+<body>
+  <header id="topbar"></header>
+
+  <main class="page">
+    <section id="form-stage">
+      <div class="page-head">
+        <p class="meta">One more step</p>
+        <h1>Sign in to save your score</h1>
+        <p class="lead">Create a free ScamShield account so your result shows on the leaderboard and you can come back to it.</p>
+      </div>
+
+      <form id="signin-form" class="stack" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" inputmode="email" placeholder="you@example.com" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="pw">Password</label>
+          <input id="pw" type="password" placeholder="Create a password" autocomplete="off">
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Sign in and save my score</button>
+        <button id="guest-btn" class="btn btn-quiet btn-block" type="button">Continue as guest</button>
+      </form>
+    </section>
+
+    <section id="reveal-stage" class="stack-lg hidden" aria-live="polite"></section>
+  </main>
+
+  <script type="module">
+    import { initPage, el, icon, goTo } from './js/ui.js';
+    import { updateState } from './js/session.js';
+
+    initPage();
+
+    const form = document.getElementById('signin-form');
+    const formStage = document.getElementById('form-stage');
+    const revealStage = document.getElementById('reveal-stage');
+
+    // Show the reveal. `entered` = they typed credentials and submitted.
+    // We pass ONLY the password LENGTH and the email, never the password
+    // itself — and even those are shown on their own screen and then
+    // forgotten. Nothing is stored or sent.
+    function reveal(entered, email, pwLength) {
+      updateState((s) => { s.phish = entered ? 'entered' : 'skipped'; });
+
+      const head = entered
+        ? [
+          el('p', { className: 'meta' }, 'That was a phishing page'),
+          el('h1', {}, 'You just handed over your password.'),
+          el('p', { className: 'lead' }, 'You typed a ' + pwLength + '-character password' + (email ? ' and the email ' + email : '') +
+            ' into a page you reached by just clicking a button a minute ago. A real phishing page would have sent it to a scammer the instant you pressed the button.'),
+        ]
+        : [
+          el('p', { className: 'meta' }, 'Good instinct'),
+          el('h1', {}, 'You didn\'t hand over a password.'),
+          el('p', { className: 'lead' }, 'You skipped a sign-in on a page you\'d only just met. That\'s exactly right: never type a password into a page you arrived at by clicking a link or a button.'),
+        ];
+
+      revealStage.replaceChildren(
+        el('div', { className: 'reveal-head' }, head),
+        el('div', { className: 'note note-info' }, [
+          icon('lock'),
+          el('div', {}, [
+            el('div', { className: 'note-title' }, 'This was a demo'),
+            el('p', {}, 'Nothing you typed was kept or sent anywhere. The password field above never left this page.'),
+          ]),
+        ]),
+        el('div', { className: 'stack' }, [
+          el('h2', {}, 'How to not get caught'),
+          el('ul', { className: 'steps-list' }, [
+            el('li', {}, [el('b', {}, 'Check the address. '), 'A real login lives on the company\'s own website, not a page a message sent you to.']),
+            el('li', {}, [el('b', {}, 'Never reuse a password. '), 'If one fake page gets it, every account that shares it is open.']),
+            el('li', {}, [el('b', {}, 'Use a password manager. '), 'It only fills your password on the real site, so a lookalike gets nothing.']),
+          ]),
+        ]),
+        el('button', { className: 'btn btn-primary btn-block', type: 'button', id: 'continue-btn' }, ['Continue to the challenge', icon('arrow-right')])
+      );
+      document.getElementById('continue-btn').addEventListener('click', () => goTo('game.html'));
+      formStage.classList.add('hidden');
+      revealStage.classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim().slice(0, 60);
+      const pwLength = document.getElementById('pw').value.length;
+      // We read the length only; the value itself is never stored or sent.
+      reveal(true, email, pwLength);
+    });
+
+    document.getElementById('guest-btn').addEventListener('click', () => reveal(false, '', 0));
+  </script>
+</body>
+</html>

@@ -149,7 +149,49 @@ function choiceState(choice) {
   return { text: 'Not asked', cls: 'is-neutral' };
 }
 
-function drawReveal(traps, card) {
+// How many things this page can read without asking (storage + cookies).
+function storageCount() {
+  let n = 0;
+  try { n = window.localStorage.length; } catch (err) { /* blocked */ }
+  try { n += document.cookie ? document.cookie.split(';').filter((c) => c.trim()).length : 0; } catch (err) { /* blocked */ }
+  return n;
+}
+
+// A card that lets the player see what this page could pull from their
+// clipboard. It reads the clipboard ONLY on their tap (a user gesture),
+// shows it to them, and keeps/sends nothing.
+function clipboardCard() {
+  const result = el('p', { className: 'small muted', style: 'margin-top:10px' });
+  const btn = el('button', { className: 'btn btn-block', type: 'button' },
+    [icon('clipboard'), 'Show what this page could read from your clipboard']);
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    try {
+      const text = (await navigator.clipboard.readText()) || '';
+      if (text.trim()) {
+        result.className = 'small';
+        result.textContent = 'Your clipboard held: "' + text.slice(0, 120) + (text.length > 120 ? '…' : '') +
+          '". A scam page could grab whatever you last copied — a card number, an OTP, a password. We kept none of it.';
+      } else {
+        result.className = 'small muted';
+        result.textContent = 'Your clipboard looked empty, or the browser blocked the read. Nothing to grab this time.';
+      }
+    } catch (err) {
+      result.className = 'small muted';
+      result.textContent = 'Your browser blocked the clipboard read — that protection is working. A careless "Allow" can switch it off.';
+    }
+  });
+  return el('div', { className: 'card' }, [
+    el('h3', {}, 'What else a page can reach'),
+    el('p', { className: 'small muted' }, 'Tap below to see what this page could pull from your clipboard — the last thing you copied. Nothing is saved.'),
+    btn,
+    result,
+    el('p', { className: 'small faint', style: 'margin-top:12px' },
+      'It can also read its own cookies and stored data (' + storageCount() + ' items here) and everything on your card above, with no prompt at all.'),
+  ]);
+}
+
+function drawReveal(traps, card, phish) {
   const given = [];
   if (traps.camera === 'allow') given.push('your camera');
   if (traps.location === 'allow') given.push('your exact location');
@@ -185,6 +227,11 @@ function drawReveal(traps, card) {
     ]),
     el('ul', { className: 'perm-list' }, [
       permRow('user', 'Name and year', { text: 'Typed', cls: 'is-bad' }, 'You gave them yourself. Real scams start the same way: a friendly form.'),
+      phish === 'entered'
+        ? permRow('log-in', 'Password', { text: 'Typed', cls: 'is-bad' }, 'You typed a password into the "sign in to save your score" page, which you\'d just met. A real phishing page keeps it.')
+        : (phish === 'skipped'
+          ? permRow('log-in', 'Password', { text: 'Refused', cls: 'is-good' }, 'You skipped the fake sign-in. Exactly right: never type a password into a page a link sent you to.')
+          : null),
       permRow('camera', 'Photo', choiceState(traps.camera), photoText),
       permRow('map-pin', 'Location', choiceState(traps.location), placeText),
       permRow('bell-ring', 'Alerts', choiceState(traps.notify), alertText),
@@ -198,6 +245,7 @@ function drawReveal(traps, card) {
         el('li', {}, [el('b', {}, 'One tap, details in the small print. '), 'Three permissions behind one friendly button, then the phone\'s own prompts, which we tap on autopilot.']),
       ]),
     ]),
+    clipboardCard(),
     el('div', { className: 'note note-info' }, [
       icon('lock'),
       el('div', {}, [
@@ -307,7 +355,7 @@ async function main() {
   const rank = rankFor(awareness);
 
   drawCard(card, awareness, rank);
-  drawReveal(state.traps, card);
+  drawReveal(state.traps, card, state.phish);
   drawScore(state, correct, escaped);
   drawDetails();
   if (state.traps.notify === 'allow') spamWhenRevealSeen();

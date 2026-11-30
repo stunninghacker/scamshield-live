@@ -19,6 +19,7 @@ function newState(mode) {
     mode: mode, // 'survey' or 'demo'
     confidence: null, // 1-5 stars
     traps: { camera: null, location: null, notify: null },
+    phish: null, // 'entered' | 'skipped' on the fake sign-in page
     rounds: [], // [{ id, correct, timeMs }]
     story: null, // { escaped, choices }
     saved: false,

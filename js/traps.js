@@ -215,7 +215,7 @@ allowBtn.addEventListener('click', async () => {
 
   statusLine.replaceChildren(icon('circle-check'), 'Your card is ready. You\'ll see it at the end.');
   await sleep(1400);
-  goTo('game.html');
+  goTo('signin.html');
 });
 
 skipBtn.addEventListener('click', async () => {
@@ -226,5 +226,5 @@ skipBtn.addEventListener('click', async () => {
   record('notify', 'block');
   statusLine.replaceChildren('No problem. Your card will use your initials.');
   await sleep(1200);
-  goTo('game.html');
+  goTo('signin.html');
 });
