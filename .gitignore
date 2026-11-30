@@ -1,0 +1,4 @@
+# Generated when you run: node scripts/share.mjs
+# (they hold a one-time Cloudflare link, so they are not committed)
+share.html
+share-qr.svg

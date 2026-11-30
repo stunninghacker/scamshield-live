@@ -34,20 +34,56 @@ Shared files:
 - `firestore.rules`: database security rules
 - `tests/engine.test.html` + `tests/cases.js`: engine test page
 
-## 2. Run it on your laptop
+## 2. Run it on your laptop (copy-paste)
 
-ES modules don't work from `file://`, so use a tiny local server. From inside the `scamshield-live` folder:
+**Get the project** (needs [Git](https://git-scm.com/download/win)):
+
+```powershell
+git clone https://github.com/stunninghacker/scamshield-live.git
+```
+
+```powershell
+cd scamshield-live
+```
+
+**Then start a local server** (ES modules don't work from `file://`, so a tiny server is needed). Use whichever you have:
+
+```powershell
+node scripts/serve.mjs
+```
 
 ```powershell
 python -m http.server 8080
 ```
 
-Then open http://localhost:8080. (Or `npx serve` if you prefer Node.)
+Either one serves the site at **http://localhost:8080** — open that in your browser. Press Ctrl+C to stop.
 
-**Test on your phone (same Wi-Fi):** run `python -m http.server 8080 --bind 0.0.0.0`, find your laptop's IP with `ipconfig` (e.g. `192.168.1.5`) and open `http://192.168.1.5:8080` on the phone.
-Camera and location **need HTTPS**, so on plain `http://` over Wi-Fi the set-up page records them as "not available". Everything else works. Test the traps on GitHub Pages (HTTPS).
+**Test on your phone (same Wi-Fi):** `node scripts/serve.mjs` already listens on your network, so find your laptop's IP with `ipconfig` (e.g. `192.168.1.5`) and open `http://192.168.1.5:8080` on the phone. (With Python, add `--bind 0.0.0.0`.) Camera and location **need HTTPS**, so over plain Wi-Fi the set-up page records them as "not available"; the live GitHub Pages / Cloudflare links (both HTTPS) make them work.
 
-**Demo mode:** add `?demo` to any URL (e.g. `index.html?demo`). It sticks for the whole tab, shows a yellow DEMO pill, never saves to Firebase, shows "Skip to story →" after round 3, and lets you tap the timer to pause. Close the tab to leave demo mode.
+**Demo mode:** add `?demo` to any URL (e.g. `index.html?demo`). It sticks for the whole tab, shows a yellow DEMO pill, never saves to Firebase, shows "Skip to the story" after round 3, and lets you tap the timer to pause.
+
+## 2b. Share it with the whole room (Cloudflare link + QR)
+
+One command runs the site **and** opens a free public link plus a QR code, so your class, your instructor, or anyone in the room can scan it and join from their own phone — no deploy, no account:
+
+```powershell
+node scripts/share.mjs
+```
+
+What it does:
+- starts the site locally,
+- opens a free **Cloudflare quick tunnel** (an HTTPS `…trycloudflare.com` link — no login),
+- prints the link, shows a **QR code in the terminal**, saves `share-qr.svg`, and opens `share.html` (a full-screen "Scan to join" page you can project).
+
+Share the link or project the QR. Everyone who opens it plays the same site, and their scores go to the same batch report. Press Ctrl+C to stop sharing (the link then stops working, and a new one is made each run).
+
+**One-time setup** — install `cloudflared` (the only extra tool):
+
+```powershell
+winget install --id Cloudflare.cloudflared
+```
+
+(macOS: `brew install cloudflared`. Because the camera and location work over the HTTPS tunnel, this is the easiest way to let the class try the real permission trap.)
 
 ## 3. Engine tests
 

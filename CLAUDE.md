@@ -438,3 +438,17 @@ After each phase: list what changed, and how to test it on a phone.
 - *How does the report update?* Each result is saved anonymously to Firebase Firestore, and the report page reads and calculates live in JavaScript.
 - *Will it catch every scam?* No tool does. It catches common patterns, and when unsure it says SUSPICIOUS, never SAFE.
 - *Where does the engine come from?* My ScamShield Android app (Flutter). I rewrote its rule engine in JavaScript for the web.
+
+---
+
+## 13. Coding guidelines
+
+Behavioral guidelines to reduce common LLM coding mistakes, from [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) (derived from Andrej Karpathy's observations on LLM coding pitfalls). They bias toward caution over speed; for trivial tasks, use judgment.
+
+**1. Think before coding.** Don't assume, don't hide confusion, surface tradeoffs. State assumptions explicitly and ask when uncertain. If multiple interpretations exist, present them instead of picking silently. If a simpler approach exists, say so.
+
+**2. Simplicity first.** The minimum code that solves the problem, nothing speculative. No features beyond what was asked, no abstractions for single-use code, no "flexibility" that wasn't requested, no error handling for impossible scenarios. If 200 lines could be 50, rewrite it.
+
+**3. Surgical changes.** Touch only what you must, clean up only your own mess. Don't "improve" adjacent code, comments or formatting, don't refactor what isn't broken, match existing style. Remove imports/variables your change orphaned; leave pre-existing dead code (mention it, don't delete it). Every changed line should trace to the request.
+
+**4. Goal-driven execution.** Define success criteria and loop until verified. Turn "add validation" into "write tests for invalid inputs, then make them pass"; "fix the bug" into "write a test that reproduces it, then make it pass". For multi-step tasks, state a brief plan with a verify step for each.

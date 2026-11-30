@@ -76,7 +76,38 @@ function twoDigits(n) {
   return n < 10 ? '0' + n : String(n);
 }
 
-// Draw the top bar: logo, step "04 / 12", progress line, Demo tag.
+// Light / dark theme. The choice is saved on this device. A tiny inline
+// script in each page's <head> applies it before paint (no flash); this
+// keeps the button in sync and lets the user switch.
+const THEME_KEY = 'ssl_theme';
+
+function isLight() {
+  return document.documentElement.classList.contains('light');
+}
+
+function setTheme(light) {
+  document.documentElement.classList.toggle('light', light);
+  try {
+    window.localStorage.setItem(THEME_KEY, light ? 'light' : 'dark');
+  } catch (err) {
+    // storage blocked: the theme still changes for this visit
+  }
+  const btn = document.querySelector('.theme-toggle');
+  if (btn) btn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+}
+
+function themeToggle() {
+  const btn = el('button', {
+    className: 'theme-toggle',
+    type: 'button',
+    ariaLabel: isLight() ? 'Switch to dark theme' : 'Switch to light theme',
+    title: 'Light / dark',
+  }, icon('sun-moon'));
+  btn.addEventListener('click', () => setTheme(!isLight()));
+  return btn;
+}
+
+// Draw the top bar: logo, step "04 / 9", progress line, Demo tag, theme.
 function renderTopBar(step) {
   const header = document.getElementById('topbar');
   if (!header) return;
@@ -88,6 +119,7 @@ function renderTopBar(step) {
       ? el('span', { className: 'topbar-step', ariaLabel: 'Step ' + step + ' of ' + TOTAL_STEPS },
         twoDigits(step) + ' / ' + TOTAL_STEPS)
       : el('a', { className: 'topbar-link', href: pageLink('report.html') }, 'Batch report'),
+    themeToggle(),
   ]);
 
   header.appendChild(el('div', { className: 'topbar-inner' }, [
