@@ -16,6 +16,7 @@
 import { initPage, el, icon, countUp, growBar, showToast, showStartOver, sleep } from './ui.js';
 import { readState, updateState, isDemo, readCardData, clearCardData } from './session.js';
 import { saveResult, isConfigured } from './firebase.js';
+import { saveToBoard } from './board.js';
 import { collectFootprint } from './footprint.js';
 
 initPage();
@@ -310,6 +311,16 @@ async function main() {
   drawScore(state, correct, escaped);
   drawDetails();
   if (state.traps.notify === 'allow') spamWhenRevealSeen();
+
+  // Add this score to the LOCAL leaderboard (this device only, never
+  // uploaded). This is what makes the player's score show up in the
+  // rankings even without the shared database.
+  saveToBoard({
+    sessionId: state.sessionId,
+    name: card.name || ('Player ' + String(state.sessionId || '').replace(/[^a-z0-9]/gi, '').slice(0, 4).toUpperCase()),
+    score: awareness,
+    correct: correct,
+  });
 
   document.getElementById('share-btn').addEventListener('click', () => share(awareness));
 

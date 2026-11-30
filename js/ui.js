@@ -96,7 +96,7 @@ function setTheme(light) {
   if (btn) btn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
 }
 
-function themeToggle() {
+export function themeToggle() {
   const btn = el('button', {
     className: 'theme-toggle',
     type: 'button',

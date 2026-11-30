@@ -1668,6 +1668,195 @@ mark.marker[tabindex] { cursor: pointer; }
 .test-table tr.fail td:first-child { color: var(--marker); }
 
 /* =====================================================================
+   PAGE: Home — the workspace dashboard
+   Sidebar + main panel on laptops; the sidebar becomes a top strip on
+   phones, and the action tiles carry the navigation there.
+   ===================================================================== */
+.dash { display: grid; grid-template-columns: 1fr; min-height: 100vh; }
+
+.dash-side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 14px;
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--line);
+}
+
+.dash-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dash-brand .icon { color: var(--accent); width: 22px; height: 22px; }
+
+.dash-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin: 10px 8px 2px;
+}
+
+.dash-nav { display: flex; flex-direction: column; gap: 2px; }
+
+.dash-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--text-2);
+  text-decoration: none;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+
+.dash-nav a .icon { width: 18px; height: 18px; color: var(--text-3); }
+.dash-nav a:hover { background: var(--card); color: var(--text); }
+.dash-nav a.active { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
+.dash-nav a.active .icon { color: var(--accent); }
+
+.dash-main { padding: 28px 20px 48px; max-width: 920px; animation: settle 500ms var(--ease) backwards; }
+
+.dash-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.dash-head .meta { margin: 0; }
+.dash-main h1 { font-size: clamp(32px, 6vw, 48px); }
+.dash-main > .lead { margin-top: 12px; }
+
+/* the big "Ready for a challenge?" card */
+.journey-card {
+  display: block;
+  margin-top: 28px;
+  padding: 24px;
+  border-radius: var(--r-panel);
+  background: var(--card);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+
+.jc-eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-2); }
+.jc-title { font-size: 24px; font-weight: 700; margin: 6px 0 16px; }
+.jc-bar { height: 8px; border-radius: 999px; background: var(--raised); overflow: hidden; }
+.jc-bar span { display: block; height: 100%; width: 8%; background: var(--accent); border-radius: 999px; transition: width 600ms var(--ease); }
+.jc-sub { margin-top: 12px; color: var(--text-2); font-size: 14px; }
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.dash-tile {
+  display: block;
+  padding: 18px;
+  border-radius: var(--r-card);
+  background: var(--card);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+
+.dash-tile .icon { width: 22px; height: 22px; color: var(--accent-2); }
+.dash-tile .dt-title { font-weight: 600; margin-top: 10px; }
+.dash-tile .dt-sub { color: var(--text-3); font-size: 13px; margin-top: 2px; }
+
+.dash-main .footer { margin-top: 40px; }
+
+@media (min-width: 900px) {
+  .dash { grid-template-columns: 252px 1fr; }
+  .dash-side {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    border-bottom: none;
+    border-right: 1px solid var(--line);
+    padding: 24px 16px;
+  }
+  .dash-main { padding: 40px 48px 56px; }
+  .dash-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+}
+
+/* phones: the sidebar is a scrollable top strip; brand + nav in a row */
+@media (max-width: 899px) {
+  .dash-side { flex-direction: row; align-items: center; gap: 10px; overflow-x: auto; position: sticky; top: 0; z-index: 40; }
+  .dash-label { display: none; }
+  .dash-brand { flex-shrink: 0; }
+  .dash-nav { flex-direction: row; gap: 4px; }
+  .dash-nav a { padding: 8px 10px; }
+}
+
+@media (hover: hover) {
+  .journey-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .dash-tile:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+}
+
+/* =====================================================================
+   PAGE: Leaderboard
+   ===================================================================== */
+.lb-you {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  border-color: var(--accent);
+}
+
+.lb-you-rank { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--accent); }
+.lb-you-name { font-weight: 600; }
+.lb-you-score { font-size: 32px; font-weight: 700; color: var(--accent); }
+
+.lb-head {
+  display: grid;
+  grid-template-columns: 44px 1fr 56px;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.lb-head span:last-child { text-align: right; }
+
+.lb-list { list-style: none; margin: 0; padding: 0; }
+
+.lb-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 56px;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.lb-row:last-child { border-bottom: none; }
+.lb-rank { color: var(--text-3); }
+.lb-name { font-weight: 500; word-break: break-word; }
+.lb-score { text-align: right; font-weight: 600; }
+.lb-row.is-you { color: var(--accent); }
+.lb-row.is-you .lb-rank, .lb-row.is-you .lb-score { color: var(--accent); }
+
+/* =====================================================================
    Hover and press polish (only on devices with a real pointer, so
    phones are untouched)
    ===================================================================== */

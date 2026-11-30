@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leaderboard — ScamShield Live</title>
+  <meta name="theme-color" content="#0c1018">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem('ssl_theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar"></header>
+
+  <main class="page stack-lg" id="board-page">
+    <div class="page-head">
+      <p class="meta">Leaderboard</p>
+      <h1>Who's the sharpest?</h1>
+      <p class="lead">Everyone who played on this device, ranked by awareness score.</p>
+    </div>
+
+    <div id="board"></div>
+
+    <div class="note note-info">
+      <i data-icon="smartphone"></i>
+      <div>
+        <div class="note-title">This leaderboard is on this device</div>
+        <p>Scores are saved in this browser only, never uploaded. For one combined ranking across everyone's phones, connect the shared batch report (Firebase).</p>
+      </div>
+    </div>
+
+    <div class="stack">
+      <a class="btn btn-primary btn-block" href="confidence.html">Play the challenge <i data-icon="arrow-right"></i></a>
+      <a class="btn btn-block" href="report.html">See the batch report <i data-icon="arrow-right"></i></a>
+      <button id="clear-btn" class="btn btn-quiet btn-block hidden" type="button"><i data-icon="rotate-ccw"></i> Clear this device's scores</button>
+    </div>
+  </main>
+
+  <script type="module" src="js/leaderboard.js"></script>
+</body>
+</html>
