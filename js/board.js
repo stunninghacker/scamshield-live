@@ -27,6 +27,7 @@ export function saveToBoard(entry) {
   const row = {
     sessionId: entry.sessionId,
     name: (entry.name || 'Player').slice(0, 24),
+    avatar: entry.avatar || 'cat',
     score: entry.score,
     correct: entry.correct,
     at: Date.now(),

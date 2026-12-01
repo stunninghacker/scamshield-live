@@ -973,6 +973,39 @@ mark.marker[tabindex] { cursor: pointer; }
 .cp-name { font-size: 18px; font-weight: 500; word-break: break-word; }
 .cp-sub { font-size: 13px; color: var(--text-3); margin-top: 4px; }
 
+/* ---- avatars (pick-your-defender) ---- */
+.avatar-chip {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--av, var(--accent)) 18%, transparent);
+  color: var(--av, var(--accent));
+  flex-shrink: 0;
+}
+
+.avatar-chip .icon { width: 24px; height: 24px; }
+
+.av-lg { width: 88px; height: 88px; }
+.av-lg .icon { width: 44px; height: 44px; }
+
+.avatar-pick { display: grid; justify-items: center; gap: 16px; margin: 8px 0 4px; }
+.avatar-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+.av-opt {
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+
+.av-opt .icon { width: 22px; height: 22px; }
+.av-opt.on { border-color: var(--av); }
+.av-opt:hover { transform: translateY(-2px); }
+.av-opt:focus-visible { outline: 2px solid var(--av); outline-offset: 2px; }
+
 .fine-print {
   font-size: 12px;
   line-height: 18px;
@@ -1064,6 +1097,27 @@ mark.marker[tabindex] { cursor: pointer; }
 }
 
 .idc-rank .icon { color: var(--accent); }
+
+/* avatar shown as the card photo when the camera wasn't used */
+.idc-photo-av { width: 96px; height: 96px; }
+.idc-photo-av .icon { width: 46px; height: 46px; }
+
+/* a small outcome chip (e.g. phishing result) under the rank */
+.idc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--line-strong);
+}
+
+.idc-chip .icon { width: 14px; height: 14px; }
+.idc-chip.is-bad { color: var(--marker); border-color: color-mix(in srgb, var(--marker) 40%, transparent); }
+.idc-chip.is-good { color: var(--pos); border-color: color-mix(in srgb, var(--pos) 40%, transparent); }
 
 .idc-score { padding: 0 20px 20px; }
 
@@ -1546,6 +1600,67 @@ mark.marker[tabindex] { cursor: pointer; }
 .steps-list li + li { margin-top: 8px; }
 .steps-list b { color: var(--text); }
 
+/* ---- a small button, and the "what a page can do" demos ---- */
+.btn-sm { min-height: 40px; padding: 0 14px; font-size: 14px; border-radius: var(--r-sm); }
+
+.trick-list { display: flex; flex-direction: column; gap: 12px; margin: 14px 0 10px; }
+.trick {
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--bg-deep);
+  padding: 14px;
+}
+.trick-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+.trick-head > .icon { color: var(--accent-2); margin-top: 1px; flex: none; }
+.trick-title { font-weight: 600; }
+.trick-desc { font-size: 13px; color: var(--text-3); margin-top: 2px; }
+.trick-slot:empty { display: none; }
+.trick-out { font-size: 13px; line-height: 20px; color: var(--text); margin-top: 10px; }
+.trick-out.muted { color: var(--text-3); }
+
+/* fake cookie-consent banner (a dark pattern, revealed as one) */
+.cookie-banner {
+  margin-top: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--card);
+  padding: 14px;
+}
+.ck-title { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.ck-title .icon { color: var(--warn); }
+.ck-body { font-size: 13px; color: var(--text-2); margin: 6px 0 12px; line-height: 19px; }
+.ck-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.ck-opt {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; color: var(--text-2);
+  border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
+}
+.ck-opt .icon { width: 13px; height: 13px; color: var(--accent); }
+.ck-actions { display: flex; align-items: center; gap: 14px; }
+.ck-accept { flex: 1; }
+.ck-reject {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-3); font-size: 12px; text-decoration: underline;
+  font-family: inherit; padding: 4px;
+}
+
+/* fake drive-by download bar (nothing is written to disk) */
+.dl-bar {
+  margin-top: 10px; display: flex; align-items: center; gap: 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-control);
+  background: var(--card); padding: 10px 12px;
+}
+.dl-icon {
+  width: 34px; height: 34px; flex: none; border-radius: 8px;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--marker) 18%, transparent); color: var(--marker);
+}
+.dl-meta { flex: 1; min-width: 0; }
+.dl-name { font-family: var(--mono); font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-prog { height: 4px; border-radius: 999px; background: var(--line); margin-top: 7px; overflow: hidden; }
+.dl-prog span { display: block; height: 100%; width: 6%; background: var(--accent); transition: width 1.3s ease; }
+.dl-size { font-family: var(--mono); font-size: 12px; color: var(--text-3); flex: none; }
+
 /* ---- optional AI second opinion ---- */
 .ai-toggle {
   display: inline-flex;
@@ -1810,23 +1925,58 @@ mark.marker[tabindex] { cursor: pointer; }
 }
 
 /* =====================================================================
-   PAGE: Leaderboard
+   PAGE: Leaderboard (podium + ranked list)
    ===================================================================== */
-.lb-you {
+.av-sm { width: 30px; height: 30px; }
+.av-sm .icon { width: 17px; height: 17px; }
+
+.podium {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 16px;
-  border-color: var(--accent);
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: 10px;
 }
 
-.lb-you-rank { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--accent); }
-.lb-you-name { font-weight: 600; }
-.lb-you-score { font-size: 32px; font-weight: 700; color: var(--accent); }
+.podium-1 { grid-template-columns: 1fr; max-width: 200px; margin: 0 auto; }
+.podium-2 { grid-template-columns: 1fr 1.15fr; }
+
+.podium-col {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  animation: settle 500ms var(--ease) both;
+}
+
+.podium-col .avatar-chip { margin-bottom: 2px; }
+.p-name { font-weight: 600; font-size: 14px; text-align: center; word-break: break-word; }
+.p-pts { font-size: 12px; color: var(--text-3); }
+
+.p-block {
+  width: 100%;
+  margin-top: 6px;
+  border-radius: 14px 14px 0 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-bottom: none;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+}
+
+.p-2 .p-block { height: 72px; }
+.p-1 .p-block { height: 104px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--card)); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.p-3 .p-block { height: 56px; }
+.p-1 .p-pts { color: var(--accent); }
+.p-crown { color: var(--warn); }
+.p-crown .icon { width: 22px; height: 22px; }
+.podium-col.is-you .p-name { color: var(--accent); }
 
 .lb-head {
   display: grid;
-  grid-template-columns: 44px 1fr 56px;
+  grid-template-columns: 40px 1fr 64px;
   gap: 12px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
@@ -1842,19 +1992,19 @@ mark.marker[tabindex] { cursor: pointer; }
 
 .lb-row {
   display: grid;
-  grid-template-columns: 44px 1fr 56px;
+  grid-template-columns: 40px 1fr 64px;
   gap: 12px;
   align-items: center;
-  padding: 14px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
 
 .lb-row:last-child { border-bottom: none; }
 .lb-rank { color: var(--text-3); }
-.lb-name { font-weight: 500; word-break: break-word; }
-.lb-score { text-align: right; font-weight: 600; }
+.lb-player { display: flex; align-items: center; gap: 10px; font-weight: 500; word-break: break-word; }
+.lb-score { text-align: right; font-weight: 600; color: var(--accent); }
 .lb-row.is-you { color: var(--accent); }
-.lb-row.is-you .lb-rank, .lb-row.is-you .lb-score { color: var(--accent); }
+.lb-row.is-you .lb-rank { color: var(--accent); }
 
 /* =====================================================================
    Hover and press polish (only on devices with a real pointer, so

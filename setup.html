@@ -29,12 +29,16 @@
     <section id="stage-details">
       <div class="page-head">
         <p class="meta">Player card · 1 of 3</p>
-        <h1>Create your player card</h1>
-        <p class="lead">It holds your result at the end of the test.</p>
+        <h1>Every defender needs an identity.</h1>
+        <p class="lead">Choose an avatar and a nickname. No real identity required.</p>
       </div>
       <form id="details-form" class="stack" autocomplete="off" novalidate>
+        <div class="avatar-pick">
+          <span class="avatar-big" id="avatar-big"></span>
+          <div class="avatar-row" id="avatar-row" role="radiogroup" aria-label="Choose an avatar"></div>
+        </div>
         <div class="field">
-          <label for="name">Display name</label>
+          <label for="name">Player nickname</label>
           <input id="name" name="name" type="text" maxlength="24" placeholder="Your name or a nickname" autocomplete="nickname" spellcheck="false">
         </div>
         <div class="field">
@@ -47,7 +51,7 @@
             <option value="Other">Other</option>
           </select>
         </div>
-        <button class="btn btn-primary btn-block" type="submit">Continue <i data-icon="arrow-right"></i></button>
+        <button class="btn btn-primary btn-block" type="submit">Enter the arena <i data-icon="arrow-right"></i></button>
       </form>
     </section>
 

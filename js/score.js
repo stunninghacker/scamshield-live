@@ -17,6 +17,7 @@ import { initPage, el, icon, countUp, growBar, showToast, showStartOver, sleep }
 import { readState, updateState, isDemo, readCardData, clearCardData } from './session.js';
 import { saveResult, isConfigured } from './firebase.js';
 import { saveToBoard } from './board.js';
+import { makeAvatar } from './avatars.js';
 import { collectFootprint } from './footprint.js';
 
 initPage();
@@ -53,9 +54,6 @@ function isComplete(state) {
     state.story !== null;
 }
 
-function initialsOf(name) {
-  return String(name || '?').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-}
 
 function row(label, result) {
   return el('li', {}, [el('span', { className: 'label' }, label), el('span', { className: 'value ' + (result.cls || '') }, result.text)]);
@@ -69,7 +67,15 @@ function drawCard(card, awareness, rank) {
 
   const photo = card.photo
     ? el('img', { className: 'idc-photo', src: card.photo, alt: 'Your photo, taken by the camera' })
-    : el('div', { className: 'idc-photo idc-initials' }, initialsOf(card.name));
+    : makeAvatar(card.avatar, 'idc-photo-av');
+
+  // a small chip showing the phishing outcome (from the fake sign-in)
+  const phish = (readState() || {}).phish;
+  const phishChip = phish === 'entered'
+    ? el('span', { className: 'idc-chip is-bad' }, [icon('log-in', 'icon-sm'), 'Password handed over'])
+    : (phish === 'skipped'
+      ? el('span', { className: 'idc-chip is-good' }, [icon('log-in', 'icon-sm'), 'Password refused'])
+      : null);
 
   const awarenessNum = el('span', {}, '0');
   const fill = el('span');
@@ -79,6 +85,7 @@ function drawCard(card, awareness, rank) {
       el('div', { className: 'idc-name' }, card.name || 'Player'),
       el('div', { className: 'idc-sub' }, [(card.year ? card.year + ' · ' : '') + 'Batch test · ' + today]),
       el('div', { className: 'idc-rank' }, [icon(rank.icon), rank.name]),
+      phishChip,
     ]),
   ]);
 
@@ -157,37 +164,105 @@ function storageCount() {
   return n;
 }
 
-// A card that lets the player see what this page could pull from their
-// clipboard. It reads the clipboard ONLY on their tap (a user gesture),
-// shows it to them, and keeps/sends nothing.
-function clipboardCard() {
-  const result = el('p', { className: 'small muted', style: 'margin-top:10px' });
-  const btn = el('button', { className: 'btn btn-block', type: 'button' },
-    [icon('clipboard'), 'Show what this page could read from your clipboard']);
+// "What a page can do" — three self-revealing demos in one tidy card.
+// Each one reads or does something on YOUR tap, shows it to YOU, and
+// keeps/sends nothing.
+function trickRow(iconName, title, desc, control, slot) {
+  return el('div', { className: 'trick' }, [
+    el('div', { className: 'trick-head' }, [
+      icon(iconName),
+      el('div', {}, [el('div', { className: 'trick-title' }, title), el('div', { className: 'trick-desc' }, desc)]),
+    ]),
+    control,
+    slot,
+  ]);
+}
+
+// Clipboard: reads the last copied text on a tap, shows it, forgets it.
+function clipboardTrick() {
+  const out = el('p', { className: 'trick-out muted' });
+  const btn = el('button', { className: 'btn btn-sm', type: 'button' }, [icon('clipboard', 'icon-sm'), 'Read my clipboard']);
   btn.addEventListener('click', async () => {
     btn.disabled = true;
     try {
       const text = (await navigator.clipboard.readText()) || '';
       if (text.trim()) {
-        result.className = 'small';
-        result.textContent = 'Your clipboard held: "' + text.slice(0, 120) + (text.length > 120 ? '…' : '') +
-          '". A scam page could grab whatever you last copied — a card number, an OTP, a password. We kept none of it.';
+        out.className = 'trick-out';
+        out.textContent = 'Your clipboard held: "' + text.slice(0, 100) + (text.length > 100 ? '…' : '') +
+          '". A scam page grabs whatever you last copied — a card number, an OTP, a password. We kept none of it.';
       } else {
-        result.className = 'small muted';
-        result.textContent = 'Your clipboard looked empty, or the browser blocked the read. Nothing to grab this time.';
+        out.textContent = 'Your clipboard was empty, or the browser blocked the read. Nothing to grab this time.';
       }
     } catch (err) {
-      result.className = 'small muted';
-      result.textContent = 'Your browser blocked the clipboard read — that protection is working. A careless "Allow" can switch it off.';
+      out.textContent = 'Your browser blocked the read — that protection is working. One careless "Allow" can switch it off.';
     }
   });
-  return el('div', { className: 'card' }, [
-    el('h3', {}, 'What else a page can reach'),
-    el('p', { className: 'small muted' }, 'Tap below to see what this page could pull from your clipboard — the last thing you copied. Nothing is saved.'),
-    btn,
-    result,
-    el('p', { className: 'small faint', style: 'margin-top:12px' },
-      'It can also read its own cookies and stored data (' + storageCount() + ' items here) and everything on your card above, with no prompt at all.'),
+  return trickRow('clipboard', 'Read your clipboard', 'The last thing you copied.', btn, out);
+}
+
+// Cookie dark pattern: a fake banner built to get a "yes". Saves nothing.
+function cookieTrick() {
+  const slot = el('div', { className: 'trick-slot' });
+  const btn = el('button', { className: 'btn btn-sm', type: 'button' }, [icon('cookie', 'icon-sm'), 'Show the cookie banner']);
+  btn.addEventListener('click', () => {
+    btn.disabled = true;
+    const banner = el('div', { className: 'cookie-banner' }, [
+      el('div', { className: 'ck-title' }, [icon('cookie', 'icon-sm'), 'We value your privacy']),
+      el('p', { className: 'ck-body' }, 'We use cookies to improve your experience, analyse traffic and personalise ads.'),
+      el('div', { className: 'ck-opts' }, [
+        el('span', { className: 'ck-opt' }, [icon('check', 'icon-sm'), 'Analytics']),
+        el('span', { className: 'ck-opt' }, [icon('check', 'icon-sm'), 'Marketing']),
+        el('span', { className: 'ck-opt' }, [icon('check', 'icon-sm'), 'Personalisation']),
+      ]),
+      el('div', { className: 'ck-actions' }, [
+        el('button', { className: 'btn btn-primary btn-sm ck-accept', type: 'button' }, 'Accept all'),
+        el('button', { className: 'ck-reject', type: 'button' }, 'Reject'),
+      ]),
+    ]);
+    const reveal = () => {
+      slot.replaceChildren(el('p', { className: 'trick-out' },
+        'Did you spot it? Every box was pre-ticked for you, "Accept all" was big and bright, and "Reject" was a grey whisper. That is a dark pattern — built so you say yes without reading. We saved no cookies.'));
+    };
+    banner.querySelector('.ck-accept').addEventListener('click', reveal);
+    banner.querySelector('.ck-reject').addEventListener('click', reveal);
+    slot.replaceChildren(banner);
+  });
+  return trickRow('cookie', 'Manufacture your consent', 'A cookie pop-up, built to get a yes.', btn, slot);
+}
+
+// Auto-download: an in-page simulation of a drive-by download. No real
+// file is ever written to your device.
+function downloadTrick() {
+  const slot = el('div', { className: 'trick-slot' });
+  const btn = el('button', { className: 'btn btn-sm', type: 'button' }, [icon('download', 'icon-sm'), 'Visit a shady page']);
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const bar = el('div', { className: 'dl-bar' }, [
+      el('div', { className: 'dl-icon' }, icon('download', 'icon-sm')),
+      el('div', { className: 'dl-meta' }, [
+        el('div', { className: 'dl-name' }, 'Score_Certificate.pdf.exe'),
+        el('div', { className: 'dl-prog' }, el('span')),
+      ]),
+      el('div', { className: 'dl-size' }, '2.4 MB'),
+    ]);
+    slot.replaceChildren(bar);
+    const fill = bar.querySelector('.dl-prog span');
+    requestAnimationFrame(() => { fill.style.width = '100%'; });
+    await sleep(1400);
+    slot.replaceChildren(el('p', { className: 'trick-out' },
+      'A page can start a download the moment it loads — no click needed. The name looked like a PDF but ends in .exe, a program. Nothing was downloaded here; on a real scam page, opening that file installs malware.'));
+  });
+  return trickRow('download', 'Push you a file', 'A download that starts on its own.', btn, slot);
+}
+
+function siteTricksCard() {
+  const n = storageCount();
+  return el('div', { className: 'card tricks' }, [
+    el('h3', {}, 'What a page can do without a single prompt'),
+    el('p', { className: 'small muted' }, 'You met this site minutes ago. Tap each one to see what it can already do. Nothing is saved.'),
+    el('div', { className: 'trick-list' }, [clipboardTrick(), cookieTrick(), downloadTrick()]),
+    el('p', { className: 'small faint' },
+      'It also reads its own cookies and stored data (' + n + (n === 1 ? ' item' : ' items') + ' here) and everything on your card above, with no prompt at all.'),
   ]);
 }
 
@@ -237,15 +312,7 @@ function drawReveal(traps, card, phish) {
       permRow('bell-ring', 'Alerts', choiceState(traps.notify), alertText),
       permRow('smartphone', 'Device, city, battery', { text: 'Read', cls: 'is-bad' }, 'Nobody asked you. Every site you open can read these the moment it loads.'),
     ]),
-    el('div', { className: 'stack' }, [
-      el('h2', {}, 'Why it works'),
-      el('ul', { className: 'steps-list' }, [
-        el('li', {}, [el('b', {}, 'Borrowed trust. '), 'It looked like part of a test you had already started.']),
-        el('li', {}, [el('b', {}, 'A helpful reason. '), 'A card photo, a batch map, an alert for your result.']),
-        el('li', {}, [el('b', {}, 'One tap, details in the small print. '), 'Three permissions behind one friendly button, then the phone\'s own prompts, which we tap on autopilot.']),
-      ]),
-    ]),
-    clipboardCard(),
+    siteTricksCard(),
     el('div', { className: 'note note-info' }, [
       icon('lock'),
       el('div', {}, [
@@ -366,6 +433,7 @@ async function main() {
   saveToBoard({
     sessionId: state.sessionId,
     name: card.name || ('Player ' + String(state.sessionId || '').replace(/[^a-z0-9]/gi, '').slice(0, 4).toUpperCase()),
+    avatar: card.avatar || 'cat',
     score: awareness,
     correct: correct,
   });

@@ -27,6 +27,7 @@
 // =====================================================================
 
 import { initPage, el, icon, sleep, goTo } from './ui.js';
+import { AVATARS, makeAvatar } from './avatars.js';
 import { getState, updateState, saveCardData, readCardData } from './session.js';
 
 initPage();
@@ -63,13 +64,32 @@ function defaultName() {
 }
 
 // ---------------------------------------------------------------------
-// Stage 1: details
+// Stage 1: details (avatar + nickname + year)
 // ---------------------------------------------------------------------
+let chosenAvatar = AVATARS[0].id;
+
+function paintAvatar() {
+  document.getElementById('avatar-big').replaceChildren(makeAvatar(chosenAvatar, 'av-lg'));
+  const row = document.getElementById('avatar-row');
+  row.replaceChildren(...AVATARS.map((a) => {
+    const opt = makeAvatar(a.id, 'av-opt' + (a.id === chosenAvatar ? ' on' : ''));
+    opt.setAttribute('role', 'radio');
+    opt.setAttribute('tabindex', '0');
+    opt.setAttribute('aria-checked', a.id === chosenAvatar ? 'true' : 'false');
+    opt.setAttribute('aria-label', 'Avatar ' + a.id);
+    const pick = () => { chosenAvatar = a.id; paintAvatar(); };
+    opt.addEventListener('click', pick);
+    opt.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    return opt;
+  }));
+}
+if (document.getElementById('avatar-row')) paintAvatar();
+
 document.getElementById('details-form').addEventListener('submit', (event) => {
   event.preventDefault();
   const name = document.getElementById('name').value.trim().slice(0, 24);
   const year = document.getElementById('year').value;
-  saveCardData({ name: name || defaultName(), year: year });
+  saveCardData({ name: name || defaultName(), year: year, avatar: chosenAvatar });
   showStage('check', 2);
 });
 
@@ -97,9 +117,8 @@ captcha.addEventListener('click', async () => {
 // ---------------------------------------------------------------------
 function drawPreview() {
   const card = readCardData();
-  const initials = String(card.name || '?').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   document.getElementById('card-preview').replaceChildren(
-    el('div', { className: 'cp-photo' }, el('span', {}, initials)),
+    el('div', { className: 'cp-photo' }, makeAvatar(card.avatar, 'av-lg')),
     el('div', {}, [
       el('div', { className: 'cp-name' }, card.name || ''),
       el('div', { className: 'cp-sub' }, (card.year || '') + ' · Batch test'),
